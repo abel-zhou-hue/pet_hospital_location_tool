@@ -1,0 +1,2763 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>宠物医院科学选址 6P 评估工具</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --panel: #ffffff;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --border: #e5e7eb;
+      --text-main: #111827;
+      --text-sub: #6b7280;
+      --danger: #dc2626;
+      --warn: #d97706;
+      --success: #16a34a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+        "Helvetica Neue", Arial, "Noto Sans", "Microsoft Yahei", sans-serif;
+      background: var(--bg);
+      color: var(--text-main);
+      -webkit-font-smoothing: antialiased;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 24px auto;
+      padding: 0 16px 32px;
+    }
+
+    h1 {
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--text-sub);
+      font-size: 14px;
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+
+    .card {
+      background: var(--panel);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 6px 12px rgba(15, 23, 42, 0.03);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .tag {
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .grid-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .grid-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 4px;
+      color: var(--text-sub);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      outline: none;
+      background: #fff;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.2);
+    }
+
+    .summary-grid {
+      display: grid;
+      gap: 8px;
+    }
+
+    @media (min-width: 768px) {
+      .summary-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    .summary-item {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #f9fafb;
+      border: 1px dashed var(--border);
+    }
+
+    .summary-label {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+
+    .summary-value {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .summary-sub {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      min-width: 760px; /* 手机上可以横向滑动，不会太挤 */
+    }
+
+    thead {
+      background: #f3f4f6;
+    }
+
+    th,
+    td {
+      padding: 6px 4px;
+      border-bottom: 1px solid #e5e7eb;
+      text-align: left;
+    }
+
+    th {
+      font-weight: 600;
+      color: var(--text-sub);
+      white-space: nowrap;
+    }
+
+    td.numeric {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .weight-badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-size: 11px;
+    }
+
+    .dimension {
+      font-weight: 600;
+      color: #111827;
+      white-space: nowrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      border: none;
+      cursor: pointer;
+      background: var(--accent);
+      color: #fff;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .btn.secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .btn.feishu {
+      background: #00d4bd;
+      color: #fff;
+    }
+
+    .btn.feishu:hover {
+      background: #00b8a3;
+    }
+
+    .btn:active {
+      transform: translateY(0.5px);
+    }
+
+    .btn + .btn {
+      margin-left: 8px;
+    }
+
+    .level-a {
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    .level-b {
+      color: var(--warn);
+      font-weight: 600;
+    }
+
+    .level-c {
+      color: var(--danger);
+      font-weight: 600;
+    }
+
+    .hint {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 4px;
+      line-height: 1.5;
+    }
+
+    .final-suggestion {
+      font-size: 13px;
+      line-height: 1.6;
+      white-space: pre-line;
+    }
+
+    .section-desc {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-bottom: 8px;
+      line-height: 1.4;
+    }
+
+    .unit {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-left: 4px;
+    }
+
+    .footer-note {
+      margin-top: 12px;
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    /* ------- 飞书配置弹窗样式 ------- */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .modal-content {
+      background: var(--panel);
+      border-radius: 12px;
+      padding: 24px;
+      max-width: 500px;
+      width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: var(--text-sub);
+      padding: 0;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+    }
+
+    .modal-close:hover {
+      background: var(--bg);
+      color: var(--text-main);
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    .form-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    .form-help {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    .form-help a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .form-help a:hover {
+      text-decoration: underline;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn-test {
+      background: var(--success);
+      color: white;
+    }
+
+    .btn-test:hover {
+      background: #15803d;
+    }
+
+    .btn-secondary {
+      background: var(--text-sub);
+      color: white;
+    }
+
+    .btn-secondary:hover {
+      background: #4b5563;
+    }
+
+    .config-status {
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+
+    .config-status.success {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+    }
+
+    .config-status.error {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #dc2626;
+    }
+
+    .config-status.info {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1d4ed8;
+    }
+
+    /* ------- 移动端优化 ------- */
+    @media (max-width: 767px) {
+      .container {
+        margin: 16px auto;
+        padding: 0 10px 24px;
+      }
+
+      h1 {
+        font-size: 20px;
+        line-height: 1.4;
+      }
+
+      .subtitle {
+        font-size: 13px;
+      }
+
+      .card {
+        padding: 12px 12px;
+        border-radius: 10px;
+      }
+
+      .card-header {
+        align-items: flex-start;
+      }
+
+      .card-title {
+        font-size: 15px;
+      }
+
+      .summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .summary-item {
+        padding: 8px 8px;
+      }
+
+      .summary-value {
+        font-size: 14px;
+      }
+
+      input[type="text"],
+      input[type="number"],
+      select {
+        font-size: 13px;
+        padding: 6px 8px;
+      }
+
+      /* 6P打分表格移动端优化 */
+      .p-dimension-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+
+      .p-dimension-item {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 12px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+
+      .p-dimension-item.active {
+        background: #e0f2fe;
+        border-color: #0284c7;
+        box-shadow: 0 2px 4px rgba(2, 132, 199, 0.2);
+      }
+
+      .p-dimension-title {
+        font-weight: 600;
+        font-size: 13px;
+        margin-bottom: 4px;
+        color: #1e293b;
+      }
+
+      .p-dimension-weight {
+        font-size: 11px;
+        color: #64748b;
+      }
+
+      .p-indicators-container {
+        display: none;
+      }
+
+      .p-indicators-container.active {
+        display: block;
+      }
+
+      .p-indicator-item {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 12px;
+        margin-bottom: 8px;
+      }
+
+      .p-indicator-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+      }
+
+      .p-indicator-name {
+        font-weight: 500;
+        font-size: 12px;
+        color: #334155;
+      }
+
+      .p-indicator-weight {
+        background: #f1f5f9;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-size: 10px;
+        color: #475569;
+      }
+
+      .p-indicator-desc {
+        font-size: 11px;
+        color: #64748b;
+        margin-bottom: 8px;
+        line-height: 1.3;
+      }
+
+      .p-indicator-score {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .p-indicator-score select {
+        flex: 1;
+        font-size: 11px;
+        padding: 4px 6px;
+      }
+
+      .p-indicator-result {
+        font-size: 11px;
+        font-weight: 500;
+        color: #059669;
+        min-width: 40px;
+        text-align: right;
+      }
+
+      .btn {
+        font-size: 12px;
+        padding: 5px 10px;
+      }
+
+      /* 隐藏桌面端表格 */
+      .score-table-desktop {
+        display: none;
+      }
+    }
+
+    /* 桌面端样式 */
+    @media (min-width: 768px) {
+      .score-table-mobile {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>宠物医院科学选址 6P 评估工具</h1>
+    <div class="subtitle">
+      用统一的 6P 指标 + 投入与营收测算，帮助你在全国复制开店逻辑：谁拿到表谁都能评一个点位。
+    </div>
+
+    <!-- 总览卡片 -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">选址结果总览</div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="tag">自动计算 · 仅供内部决策参考</span>
+          <button class="btn secondary" id="viewHistoryBtn">历史记录</button>
+          <button class="btn" id="saveRecordBtn">保存本次评估</button>
+          <button class="btn feishu" id="saveToFeishuBtn">📄 保存到飞书</button>
+        </div>
+      </div>
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="summary-label">6P 综合评分（0–100）</div>
+          <div class="summary-value" id="totalScore">0.0</div>
+          <div class="summary-sub" id="scoreLevel">待打分</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-label">预计月净利润（元）</div>
+          <div class="summary-value" id="netProfit">0</div>
+          <div class="summary-sub">= 毛利 - 月固定成本</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-label">盈亏平衡病例数（例/月）</div>
+          <div class="summary-value" id="breakevenVisits">-</div>
+          <div class="summary-sub" id="pressureLevel">请先填写测算数据</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-label">综合决策建议</div>
+          <div class="summary-sub final-suggestion" id="finalSuggestion">
+            请先完成 6P 打分和投入测算。
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 基本信息 -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">一、点位基本信息</div>
+      </div>
+      <p class="section-desc">
+        建议每个候选门店都填一份，用统一模板收集：城市、商圈、小区名称、面积、租金等基础信息。
+      </p>
+      <div class="grid grid-3">
+        <div>
+          <label>城市</label>
+          <input type="text" id="city" placeholder="例：深圳" />
+        </div>
+        <div>
+          <label>商圈 / 片区</label>
+          <input type="text" id="area" placeholder="例：龙华红山片区" />
+        </div>
+        <div>
+          <label>点位名称 / 标记</label>
+          <input type="text" id="locationName" placeholder="例：XX 花园底商 1 楼" />
+        </div>
+      </div>
+      <div class="grid grid-3" style="margin-top: 10px;">
+        <div>
+          <label>建筑面积 <span class="unit">(㎡)</span></label>
+          <input type="number" id="areaSize" min="0" step="1" placeholder="例：150" />
+        </div>
+        <div>
+          <label>月租金 <span class="unit">(元/月)</span></label>
+          <input
+            type="number"
+            id="rent"
+            class="invest-input"
+            min="0"
+            step="100"
+            placeholder="例：30000"
+          />
+        </div>
+        <div>
+          <label>备注</label>
+          <input type="text" id="remark" placeholder="例：靠小区南门，门头较宽" />
+        </div>
+      </div>
+    </div>
+
+    <!-- 6P 打分 -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">二、6P 量化打分（权重合计 100 分）</div>
+        <div>
+          <button class="btn secondary" id="resetScores">重置评分</button>
+        </div>
+      </div>
+      <p class="section-desc">
+        每个指标 1–5 分：1 = 明显不达标，3 = 一般可接受，5 = 非常优秀。<br/>
+        具体标准已经写在下拉选项里，请尽量按人数/数量/比例等客观数据来选择。
+      </p>
+      
+      <!-- 移动端布局 -->
+      <div class="score-table-mobile">
+        <!-- P维度横排显示 -->
+        <div class="p-dimension-grid">
+          <div class="p-dimension-item active" data-p="p1">
+            <div class="p-dimension-title">P1 宠物基数</div>
+            <div class="p-dimension-weight">20分</div>
+          </div>
+          <div class="p-dimension-item" data-p="p2">
+            <div class="p-dimension-title">P2 消费力</div>
+            <div class="p-dimension-weight">15分</div>
+          </div>
+          <div class="p-dimension-item" data-p="p3">
+            <div class="p-dimension-title">P3 动线与曝光</div>
+            <div class="p-dimension-weight">20分</div>
+          </div>
+          <div class="p-dimension-item" data-p="p4">
+            <div class="p-dimension-title">P4 竞争与合作</div>
+            <div class="p-dimension-weight">20分</div>
+          </div>
+          <div class="p-dimension-item" data-p="p5">
+            <div class="p-dimension-title">P5 物业硬件</div>
+            <div class="p-dimension-weight">15分</div>
+          </div>
+          <div class="p-dimension-item" data-p="p6">
+            <div class="p-dimension-title">P6 资质与租金</div>
+            <div class="p-dimension-weight">10分</div>
+          </div>
+        </div>
+
+        <!-- P1 宠物基数指标 -->
+        <div class="p-indicators-container active" data-p="p1">
+          <div class="p-indicator-item">
+            <div class="p-indicator-header">
+              <div class="p-indicator-name">1km 半径常住人口</div>
+              <div class="p-indicator-weight">权重: 8</div>
+            </div>
+            <div class="p-indicator-desc">按高德/百度+房产中介估算常住人口</div>
+            <div class="p-indicator-score">
+              <select class="score-select" data-weight="8" data-p="p1" data-index="0">
+                <option value="">-</option>
+                <option value="1">1 - ＜2 万人</option>
+                <option value="2">2 - 2–4 万人</option>
+                <option value="3">3 - 4–7 万人</option>
+                <option value="4">4 - 7–10 万人</option>
+                <option value="5">5 - ＞10 万人</option>
+              </select>
+              <div class="p-indicator-result">-</div>
+            </div>
+          </div>
+          <div class="p-indicator-item">
+            <div class="p-indicator-header">
+              <div class="p-indicator-name">宠物渗透率</div>
+              <div class="p-indicator-weight">权重: 7</div>
+            </div>
+            <div class="p-indicator-desc">综合"30 分钟遛狗数量 + 1km 宠物店数量"</div>
+            <div class="p-indicator-score">
+              <select class="score-select" data-weight="7" data-p="p1" data-index="1">
+                <option value="">-</option>
+                <option value="1">1 - 遛狗 ≤3 只 & 宠物店 ≤1 家</option>
+                <option value="2">2 - 遛狗 4–8 只 & 宠物店 2–3 家</option>
+                <option value="3">3 - 遛狗 9–15 只 & 宠物店 4–6 家</option>
+                <option value="4">4 - 遛狗 16–25 只 & 宠物店 7–9 家</option>
+                <option value="5">5 - 遛狗 ≥26 只 & 宠物店 ≥10 家</option>
+              </select>
+              <div class="p-indicator-result">-</div>
+            </div>
+          </div>
+          <div class="p-indicator-item">
+            <div class="p-indicator-header">
+              <div class="p-indicator-name">客群稳定度</div>
+              <div class="p-indicator-weight">权重: 5</div>
+            </div>
+            <div class="p-indicator-desc">看自住业主比例、新盘/老盘、短租公寓占比</div>
+            <div class="p-indicator-score">
+              <select class="score-select" data-weight="5" data-p="p1" data-index="2">
+                <option value="">-</option>
+                <option value="1">1 - 自住＜30%，短租公寓为主</option>
+                <option value="2">2 - 自住约 30–50%，流动大</option>
+                <option value="3">3 - 自住约 50–70%，一般</option>
+                <option value="4">4 - 自住约 70–80%，较稳定</option>
+                <option value="5">5 - 自住＞80%，成熟社区</option>
+              </select>
+              <div class="p-indicator-result">-</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- P2 消费力指标 -->
+        <div class="p-indicators-container" data-p="p2">
+          <div class="p-indicator-item">
+            <div class="p-indicator-header">
+              <div class="p-indicator-name">小区房价 / 租金水平</div>
+              <div class="p-indicator-weight">权重: 6</div>
+            </div>
+            <div class="p-indicator-desc">与本城市普通住宅均价对比</div>
+            <div class="p-indicator-score">
+              <select class="score-select" data-weight="6" data-p="p2" data-index="0">
+                <option value="">-</option>
+                <option value="1">1 - ≤0.6 倍城市均价（明显低端）</option>
+                <option value="2">2 - 0.6–0.9 倍（偏低）</option>
+                <option value="3">3 - 0.9–1.2 倍（中等）</option>
+                <option value="4">4 - 1.2–1.6 倍（中高）</option>
+                <option value="5">5 - ＞1.6 倍（高端）</option>
+              </select>
+              <div class="p-indicator-result">-</div>
+            </div>
+          </div>
+          <div class="p-indicator-item">
+            <div class="p-indicator-header">
+              <div class="p-indicator-name">客群年龄结构</div>
+              <div class="p-indicator-weight">权重: 5</div>
+            </div>
+            <div class="p-indicator-desc">现场观察+中介口径，年轻家庭占比</div>
+            <div class="p-indicator-score">
+              <select class="score-select" data-weight="5" data-p="p2" data-index="1">
+                <option value="">-</option>
+                <option value="1">1 - 老年为主，年轻很少</option>
+                <option value="2">2 - 老年+中年为主，少量年轻家庭</option>
+                <option value="3">3 - 各年龄段差不多</option>
+                <option value="4">4 - 年轻家庭占 60–70%</option>
+                <option value="5">5 - 年轻家庭占 ≥70%</option>
+              </select>
+              <div class="p-indicator-result">-</div>
+            </div>
+          </div>
+          <div class="p-indicator-item">
+            <div class="p-indicator-header">
+              <div class="p-indicator-name">宠物消费业态丰富度</div>
+              <div class="p-indicator-weight">权重: 4</div>
+            </div>
+            <div class="p-indicator-desc">1km 内宠物店/美容店/活体店等数量</div>
+            <div class="p-indicator-score">
+              <select class="score-select" data-weight="4" data-p="p2" data-index="2">
+                <option value="">-</option>
+                <option value="1">1 - 0–1 家宠物相关门店</option>
+                <option value="2">2 - 2–3 家，档次偏低</option>
+                <option value="3">3 - 4–6 家，一般</option>
+                <option value="4">4 - 7–9 家，含中高端/连锁</option>
+                <option value="5">5 - ≥10 家，多家中高端/连锁</option>
+              </select>
+              <div class="p-indicator-result">-</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- P3 动线与曝光指标 -->
+        <div class="p-indicators-container" data-p="p3">
+          <div class="p-indicator-item">
+            <div class="p-indicator-header">
+              <div class="p-indicator-name">临街/临主干道</div>
+              <div class="p-indicator-weight">权重: 8</div>
+            </div>
+            <div class="p-indicator-desc">是否临街、临主干道、临地铁口</div>
+            <div class="p-indicator-score">
+              <select class="score-select" data-weight="8" data-p="p3" data-index="0">
+                <option value="">-</option>
+                <option value="1">1 - 不临街，在小区内部/深处</option>
+                <option value="2">2 - 临小区内部道路，不临街</option>
+                <option value="3">3 - 临街但非主干道，人流一般</option>
+                <option value="4">4 - 临主干道，人流较多</option>
+                <option value="5">5 - 临主干道+地铁口，人流大</option>
+              </select>
+              <div class="p-indicator-result">-</div>
+            </div>
+          </div>
+          <div class="p-indicator-item">
+            <div class="p-indicator-header">
+              <div class="p-indicator-name">可见性/招牌位</div>
+              <div class="p-indicator-weight">权重: 7</div>
+            </div>
+            <div class="p-indicator-desc">从街道/路口是否容易看到门店</div>
+            <div class="p-indicator-score">
+              <select class="score-select" data-weight="7" data-p="p3" data-index="1">
+                <option value="">-</option>
+                <option value="1">1 - 完全看不到，需进小区/拐角</option>
+                <option value="2">2 - 部分遮挡，需走近才看到</option>
+                <option value="3">3 - 一般可见，但需留意</option>
+                <option value="4">4 - 较明显，路过可看到</option>
+                <option value="5">5 - 非常明显，路口即见</option>
+              </select>
+              <div class="p-indicator-result">-</div>
+            </div>
+          </div>
+          <div class="p-indicator-item">
+            <div class="p-indicator-header">
+              <div class="p-indicator-name">停车便利性</div>
+              <div class="p-indicator-weight">权重: 5</div>
+            </div>
+            <div class="p-indicator-desc">路边停车位、停车场、停车费</div>
+            <div class="p-indicator-score">
+              <select class="score-select" data-weight="5" data-p="p3" data-index="2">
+                <option value="">-</option>
+                <option value="1">1 - 无停车位，停车困难</option>
+                <option value="2">2 - 少量停车位，经常满位</option>
+                <option value="3">3 - 一般，有收费停车场</option>
+                <option value="4">4 - 较好，有免费/便宜停车</option>
+                <option value="5">5 - 非常好，免费停车位充足</option>
+              </select>
+              <div class="p-indicator-result">-</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- P4 竞争与合作指标 -->
+        <div class="p-indicators-container" data-p="p4">
+          <div class="p-indicator-item">
+            <div class="p-indicator-header">
+              <div class="p-indicator-name">直接竞争门店数量</div>
+              <div class="p-indicator-weight">权重: 8</div>
+            </div>
+            <div class="p-indicator-desc">1km 内宠物医院/诊所数量</div>
+            <div class="p-indicator-score">
+              <select class="score-select" data-weight="8" data-p="p4" data-index="0">
+                <option value="">-</option>
+                <option value="1">1 - ≥4 家，竞争激烈</option>
+                <option value="2">2 - 3 家，竞争较激烈</option>
+                <option value="3">3 - 2 家，一般竞争</option>
+                <option value="4">4 - 1 家，竞争较小</option>
+                <option value="5">5 - 0 家，无直接竞争</option>
+              </select>
+              <div class="p-indicator-result">-</div>
+            </div>
+          </div>
+          <div class="p-indicator-item">
+            <div class="p-indicator-header">
+              <div class="p-indicator-name">合作机会（宠物店/美容店）</div>
+              <div class="p-indicator-weight">权重: 7</div>
+            </div>
+            <div class="p-indicator-desc">1km 内可合作的宠物店数量</div>
+            <div class="p-indicator-score">
+              <select class="score-select" data-weight="7" data-p="p4" data-index="1">
+                <option value="">-</option>
+                <option value="1">1 - 0–1 家，合作机会少</option>
+                <option value="2">2 - 2–3 家，一般</option>
+                <option value="3">3 - 4–6 家，较好</option>
+                <option value="4">4 - 7–9 家，良好</option>
+                <option value="5">5 - ≥10 家，合作机会多</option>
+              </select>
+              <div class="p-indicator-result">-</div>
+            </div>
+          </div>
+          <div class="p-indicator-item">
+            <div class="p-indicator-header">
+              <div class="p-indicator-name">竞争门店档次</div>
+              <div class="p-indicator-weight">权重: 5</div>
+            </div>
+            <div class="p-indicator-desc">竞争对手设备/服务/价格水平</div>
+            <div class="p-indicator-score">
+              <select class="score-select" data-weight="5" data-p="p4" data-index="2">
+                <option value="">-</option>
+                <option value="1">1 - 高端连锁，设备好</option>
+                <option value="2">2 - 中高端，设备较好</option>
+                <option value="3">3 - 中等，设备一般</option>
+                <option value="4">4 - 中低端，设备较差</option>
+                <option value="5">5 - 低端，设备简陋</option>
+              </select>
+              <div class="p-indicator-result">-</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- P5 物业硬件指标 -->
+        <div class="p-indicators-container" data-p="p5">
+          <div class="p-indicator-item">
+            <div class="p-indicator-header">
+              <div class="p-indicator-name">面积与层高</div>
+              <div class="p-indicator-weight">权重: 6</div>
+            </div>
+            <div class="p-indicator-desc">面积是否足够，层高是否满足设备安装需求</div>
+            <div class="p-indicator-score">
+              <select class="score-select" data-weight="6" data-p="p5" data-index="0">
+                <option value="">-</option>
+                <option value="1">1 - 面积＜150㎡ 或 层高＜2.8m</option>
+                <option value="2">2 - 150–199㎡，层高≥2.8m</option>
+                <option value="3">3 - 200–299㎡，层高≥3.0m</option>
+                <option value="4">4 - 300–399㎡，层高≥3.2m</option>
+                <option value="5">5 - ≥400㎡，层高≥3.5m</option>
+              </select>
+              <div class="p-indicator-result">-</div>
+            </div>
+          </div>
+          <div class="p-indicator-item">
+            <div class="p-indicator-header">
+              <div class="p-indicator-name">水电/通风/排水</div>
+              <div class="p-indicator-weight">权重: 5</div>
+            </div>
+            <div class="p-indicator-desc">是否满足宠物医院特殊要求</div>
+            <div class="p-indicator-score">
+              <select class="score-select" data-weight="5" data-p="p5" data-index="1">
+                <option value="">-</option>
+                <option value="1">1 - 需大改造，成本高</option>
+                <option value="2">2 - 需中等改造</option>
+                <option value="3">3 - 需小改造</option>
+                <option value="4">4 - 基本满足，小调整</option>
+                <option value="5">5 - 完全满足，无需改造</option>
+              </select>
+              <div class="p-indicator-result">-</div>
+            </div>
+          </div>
+          <div class="p-indicator-item">
+            <div class="p-indicator-header">
+              <div class="p-indicator-name">层高与承重</div>
+              <div class="p-indicator-weight">权重: 4</div>
+            </div>
+            <div class="p-indicator-desc">是否适合安装设备/隔间</div>
+            <div class="p-indicator-score">
+              <select class="score-select" data-weight="4" data-p="p5" data-index="2">
+                <option value="">-</option>
+                <option value="1">1 - 层高低，承重差</option>
+                <option value="2">2 - 层高一般，承重一般</option>
+                <option value="3">3 - 层高较好，承重较好</option>
+                <option value="4">4 - 层高良好，承重良好</option>
+                <option value="5">5 - 层高优秀，承重优秀</option>
+              </select>
+              <div class="p-indicator-result">-</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- P6 资质与租金指标 -->
+        <div class="p-indicators-container" data-p="p6">
+          <div class="p-indicator-item">
+            <div class="p-indicator-header">
+              <div class="p-indicator-name">动物诊疗许可可行性</div>
+              <div class="p-indicator-weight">权重: 4</div>
+            </div>
+            <div class="p-indicator-desc">是否符合动物诊疗许可要求</div>
+            <div class="p-indicator-score">
+              <select class="score-select" data-weight="4" data-p="p6" data-index="0">
+                <option value="">-</option>
+                <option value="1">1 - 不符合，无法办理</option>
+                <option value="2">2 - 较难办理，需大调整</option>
+                <option value="3">3 - 一般，需一定调整</option>
+                <option value="4">4 - 较容易，小调整</option>
+                <option value="5">5 - 完全符合，直接办理</option>
+              </select>
+              <div class="p-indicator-result">-</div>
+            </div>
+          </div>
+          <div class="p-indicator-item">
+            <div class="p-indicator-header">
+              <div class="p-indicator-name">租金成本</div>
+              <div class="p-indicator-weight">权重: 3</div>
+            </div>
+            <div class="p-indicator-desc">与本区域同类商铺租金对比</div>
+            <div class="p-indicator-score">
+              <select class="score-select" data-weight="3" data-p="p6" data-index="1">
+                <option value="">-</option>
+                <option value="1">1 - ＞1.5 倍区域均价</option>
+                <option value="2">2 - 1.2–1.5 倍</option>
+                <option value="3">3 - 0.9–1.2 倍</option>
+                <option value="4">4 - 0.7–0.9 倍</option>
+                <option value="5">5 - ＜0.7 倍区域均价</option>
+              </select>
+              <div class="p-indicator-result">-</div>
+            </div>
+          </div>
+          <div class="p-indicator-item">
+            <div class="p-indicator-header">
+              <div class="p-indicator-name">租期与递增</div>
+              <div class="p-indicator-weight">权重: 3</div>
+            </div>
+            <div class="p-indicator-desc">租期长短、递增幅度、免租期</div>
+            <div class="p-indicator-score">
+              <select class="score-select" data-weight="3" data-p="p6" data-index="2">
+                <option value="">-</option>
+                <option value="1">1 - 租期短（＜3 年），递增高</option>
+                <option value="2">2 - 租期一般（3–5 年），递增一般</option>
+                <option value="3">3 - 租期较好（5–7 年），递增合理</option>
+                <option value="4">4 - 租期良好（7–10 年），递增低</option>
+                <option value="5">5 - 租期优秀（≥10 年），无递增</option>
+              </select>
+              <div class="p-indicator-result">-</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 桌面端表格 -->
+      <div class="score-table-desktop" style="overflow-x: auto;">
+        <table>
+            <!-- P1：Pet Population · 20 分 -->
+            <tr data-weight="8">
+              <td class="dimension">P1 宠物基数</td>
+              <td>1km 半径常住人口</td>
+              <td>按高德/百度+房产中介估算常住人口</td>
+              <td class="numeric">
+                <span class="weight-badge">8</span>
+              </td>
+              <td class="numeric">
+                <select class="score-select">
+                  <option value="">-</option>
+                  <option value="1">1 - ＜2 万人</option>
+                  <option value="2">2 - 2–4 万人</option>
+                  <option value="3">3 - 4–7 万人</option>
+                  <option value="4">4 - 7–10 万人</option>
+                  <option value="5">5 - ＞10 万人</option>
+                </select>
+              </td>
+              <td class="numeric row-score">-</td>
+            </tr>
+            <tr data-weight="7">
+              <td></td>
+              <td>宠物渗透率</td>
+              <td>综合“30 分钟遛狗数量 + 1km 宠物店数量”</td>
+              <td class="numeric">
+                <span class="weight-badge">7</span>
+              </td>
+              <td class="numeric">
+                <select class="score-select">
+                  <option value="">-</option>
+                  <option value="1">1 - 遛狗 ≤3 只 & 宠物店 ≤1 家</option>
+                  <option value="2">2 - 遛狗 4–8 只 & 宠物店 2–3 家</option>
+                  <option value="3">3 - 遛狗 9–15 只 & 宠物店 4–6 家</option>
+                  <option value="4">4 - 遛狗 16–25 只 & 宠物店 7–9 家</option>
+                  <option value="5">5 - 遛狗 ≥26 只 & 宠物店 ≥10 家</option>
+                </select>
+              </td>
+              <td class="numeric row-score">-</td>
+            </tr>
+            <tr data-weight="5">
+              <td></td>
+              <td>客群稳定度</td>
+              <td>看自住业主比例、新盘/老盘、短租公寓占比</td>
+              <td class="numeric">
+                <span class="weight-badge">5</span>
+              </td>
+              <td class="numeric">
+                <select class="score-select">
+                  <option value="">-</option>
+                  <option value="1">1 - 自住＜30%，短租公寓为主</option>
+                  <option value="2">2 - 自住约 30–50%，流动大</option>
+                  <option value="3">3 - 自住约 50–70%，一般</option>
+                  <option value="4">4 - 自住约 70–80%，较稳定</option>
+                  <option value="5">5 - 自住＞80%，成熟社区</option>
+                </select>
+              </td>
+              <td class="numeric row-score">-</td>
+            </tr>
+
+            <!-- P2：Purchasing Power · 15 分 -->
+            <tr data-weight="6">
+              <td class="dimension">P2 消费力</td>
+              <td>小区房价 / 租金水平</td>
+              <td>与本城市普通住宅均价对比</td>
+              <td class="numeric">
+                <span class="weight-badge">6</span>
+              </td>
+              <td class="numeric">
+                <select class="score-select">
+                  <option value="">-</option>
+                  <option value="1">1 - ≤0.6 倍城市均价（明显低端）</option>
+                  <option value="2">2 - 0.6–0.9 倍（偏低）</option>
+                  <option value="3">3 - 0.9–1.2 倍（中等）</option>
+                  <option value="4">4 - 1.2–1.6 倍（中高）</option>
+                  <option value="5">5 - ＞1.6 倍（高端）</option>
+                </select>
+              </td>
+              <td class="numeric row-score">-</td>
+            </tr>
+            <tr data-weight="5">
+              <td></td>
+              <td>客群年龄结构</td>
+              <td>现场观察+中介口径，年轻家庭占比</td>
+              <td class="numeric">
+                <span class="weight-badge">5</span>
+              </td>
+              <td class="numeric">
+                <select class="score-select">
+                  <option value="">-</option>
+                  <option value="1">1 - 老年为主，年轻很少</option>
+                  <option value="2">2 - 老年+中年为主，少量年轻家庭</option>
+                  <option value="3">3 - 各年龄段差不多</option>
+                  <option value="4">4 - 年轻家庭占 60–70%</option>
+                  <option value="5">5 - 年轻家庭占 ≥70%</option>
+                </select>
+              </td>
+              <td class="numeric row-score">-</td>
+            </tr>
+            <tr data-weight="4">
+              <td></td>
+              <td>宠物消费业态丰富度</td>
+              <td>1km 内宠物店/美容店/活体店等数量</td>
+              <td class="numeric">
+                <span class="weight-badge">4</span>
+              </td>
+              <td class="numeric">
+                <select class="score-select">
+                  <option value="">-</option>
+                  <option value="1">1 - 0–1 家宠物相关门店</option>
+                  <option value="2">2 - 2–3 家，档次偏低</option>
+                  <option value="3">3 - 4–6 家，一般</option>
+                  <option value="4">4 - 7–9 家，含中高端/连锁</option>
+                  <option value="5">5 - ≥10 家，多家中高端/连锁</option>
+                </select>
+              </td>
+              <td class="numeric row-score">-</td>
+            </tr>
+
+            <!-- P3：Path & Visibility · 20 分 -->
+            <tr data-weight="8">
+              <td class="dimension">P3 动线与曝光</td>
+              <td>门头可见度</td>
+              <td>是否一眼可见、是否被树/柱/牌遮挡</td>
+              <td class="numeric">
+                <span class="weight-badge">8</span>
+              </td>
+              <td class="numeric">
+                <select class="score-select">
+                  <option value="">-</option>
+                  <option value="1">1 - 背街内街，从主路/入口几乎看不到</option>
+                  <option value="2">2 - 次要动线，需要走近才看到</option>
+                  <option value="3">3 - 靠近主路但有明显遮挡</option>
+                  <option value="4">4 - 主路/主出入口旁，基本无遮挡</option>
+                  <option value="5">5 - 正对主干道+主入口，门头宽无遮挡</option>
+                </select>
+              </td>
+              <td class="numeric row-score">-</td>
+            </tr>
+            <tr data-weight="7">
+              <td></td>
+              <td>人流 / 车流动线贴合度</td>
+              <td>是否为多数业主上下班/遛狗的必经路线</td>
+              <td class="numeric">
+                <span class="weight-badge">7</span>
+              </td>
+              <td class="numeric">
+                <select class="score-select">
+                  <option value="">-</option>
+                  <option value="1">1 - 人车流很少，冷巷子</option>
+                  <option value="2">2 - 有流量，但偏离主要生活动线</option>
+                  <option value="3">3 - 正常流量，但非大多数业主必经</option>
+                  <option value="4">4 - 多数业主上下班/遛狗会经过</option>
+                  <option value="5">5 - 区域级人流十字路口</option>
+                </select>
+              </td>
+              <td class="numeric row-score">-</td>
+            </tr>
+            <tr data-weight="5">
+              <td></td>
+              <td>可达性与停车</td>
+              <td>车能否临停、步行距离、宠物进出便利性</td>
+              <td class="numeric">
+                <span class="weight-badge">5</span>
+              </td>
+              <td class="numeric">
+                <select class="score-select">
+                  <option value="">-</option>
+                  <option value="1">1 - 无停车位且禁止临停，步行不便</option>
+                  <option value="2">2 - 仅远处有停车，临停易被贴条</option>
+                  <option value="3">3 - 可短暂停车，步行 3–5 分钟</option>
+                  <option value="4">4 - 附近有临停区，步行 1–3 分钟</option>
+                  <option value="5">5 - 门前可临停，几步就能进门</option>
+                </select>
+              </td>
+              <td class="numeric row-score">-</td>
+            </tr>
+
+            <!-- P4：Peer Competition · 20 分 -->
+            <tr data-weight="7">
+              <td class="dimension">P4 竞争与合作</td>
+              <td>服务半径内宠物医院数量</td>
+              <td>建议按 1.5km 车行圈统计</td>
+              <td class="numeric">
+                <span class="weight-badge">7</span>
+              </td>
+              <td class="numeric">
+                <select class="score-select">
+                  <option value="">-</option>
+                  <option value="1">1 - ≥6 家医院，含多家大连锁</option>
+                  <option value="2">2 - 4–5 家医院</option>
+                  <option value="3">3 - 2–3 家医院</option>
+                  <option value="4">4 - 1 家医院</option>
+                  <option value="5">5 - 暂无医院（盘足够大）</option>
+                </select>
+              </td>
+              <td class="numeric row-score">-</td>
+            </tr>
+            <tr data-weight="7">
+              <td></td>
+              <td>竞争对手短板</td>
+              <td>能否找到我们可以明显打赢的点（价格/服务/专科等）</td>
+              <td class="numeric">
+                <span class="weight-badge">7</span>
+              </td>
+              <td class="numeric">
+                <select class="score-select">
+                  <option value="">-</option>
+                  <option value="1">1 - 对手整体评价好，几乎无短板</option>
+                  <option value="2">2 - 口碑一般，无明显短板</option>
+                  <option value="3">3 - 可找到 1 个可差异化点</option>
+                  <option value="4">4 - 至少 2 个明显短板</option>
+                  <option value="5">5 - 多个短板，我们有 ≥3 个优势点</option>
+                </select>
+              </td>
+              <td class="numeric row-score">-</td>
+            </tr>
+            <tr data-weight="6">
+              <td></td>
+              <td>可合作渠道数量</td>
+              <td>宠物店、美容店、寄养、训犬、社区 KOL 等</td>
+              <td class="numeric">
+                <span class="weight-badge">6</span>
+              </td>
+              <td class="numeric">
+                <select class="score-select">
+                  <option value="">-</option>
+                  <option value="1">1 - 0–1 个可合作渠道</option>
+                  <option value="2">2 - 2–3 个，规模小/不稳定</option>
+                  <option value="3">3 - 4–6 个，有 1–2 家稳定</option>
+                  <option value="4">4 - 7–9 个，多家头部门店</option>
+                  <option value="5">5 - ≥10 个，形成宠物生态圈</option>
+                </select>
+              </td>
+              <td class="numeric row-score">-</td>
+            </tr>
+
+            <!-- P5：Place Hardware · 15 分 -->
+            <tr data-weight="6">
+              <td class="dimension">P5 物业硬件</td>
+              <td>面积与层高</td>
+              <td>面积是否足够，层高是否满足设备安装需求</td>
+              <td class="numeric">
+                <span class="weight-badge">6</span>
+              </td>
+              <td class="numeric">
+                <select class="score-select">
+                  <option value="">-</option>
+                  <option value="1">1 - 面积＜150㎡ 或 层高＜2.8m</option>
+                  <option value="2">2 - 150–199㎡，层高≥2.8m</option>
+                  <option value="3">3 - 200–299㎡，层高≥3.0m</option>
+                  <option value="4">4 - 300–399㎡，层高≥3.2m</option>
+                  <option value="5">5 - ≥400㎡，层高≥3.5m</option>
+                </select>
+              </td>
+              <td class="numeric row-score">-</td>
+            </tr>
+            <tr data-weight="5">
+              <td></td>
+              <td>上下水与通风条件</td>
+              <td>水点数量、改造难度、能否做独立排风</td>
+              <td class="numeric">
+                <span class="weight-badge">5</span>
+              </td>
+              <td class="numeric">
+                <select class="score-select">
+                  <option value="">-</option>
+                  <option value="1">1 - 仅 1 个水点，难改造，无独立排风</option>
+                  <option value="2">2 - 水点少，需大拆大改</option>
+                  <option value="3">3 - 2–3 个水点，可通过改造满足</option>
+                  <option value="4">4 - 水点充足，可增设独立排风</option>
+                  <option value="5">5 - 原为医疗/餐饮，水点+排风条件优</option>
+                </select>
+              </td>
+              <td class="numeric row-score">-</td>
+            </tr>
+            <tr data-weight="4">
+              <td></td>
+              <td>动线可分离程度</td>
+              <td>客户入口、后场、污物流线能否分开</td>
+              <td class="numeric">
+                <span class="weight-badge">4</span>
+              </td>
+              <td class="numeric">
+                <select class="score-select">
+                  <option value="">-</option>
+                  <option value="1">1 - 单通道，完全混用不可分</option>
+                  <option value="2">2 - 理论可分，需大规模调整墙体</option>
+                  <option value="3">3 - 合理规划后可部分分流</option>
+                  <option value="4">4 - 轻微调整即可前区/诊疗/后场分区</option>
+                  <option value="5">5 - 天然多入口/多通道，易实现三流分离</option>
+                </select>
+              </td>
+              <td class="numeric row-score">-</td>
+            </tr>
+
+            <!-- P6：Policy & Price · 10 分 -->
+            <tr data-weight="4">
+              <td class="dimension">P6 资质与租金</td>
+              <td>物业性质及办证可行性</td>
+              <td>物业态度、合同是否写明可做动物医院</td>
+              <td class="numeric">
+                <span class="weight-badge">4</span>
+              </td>
+              <td class="numeric">
+                <select class="score-select">
+                  <option value="">-</option>
+                  <option value="1">1 - 物业明令禁止或高度敏感</option>
+                  <option value="2">2 - 仅口头同意，风险大</option>
+                  <option value="3">3 - 默认可以，合同未写，风险可控</option>
+                  <option value="4">4 - 合同/书面确认可做医院</option>
+                  <option value="5">5 - 明确欢迎，有同类业态成功案例</option>
+                </select>
+              </td>
+              <td class="numeric row-score">-</td>
+            </tr>
+            <tr data-weight="3">
+              <td></td>
+              <td>租金水平合理性</td>
+              <td>与同商圈、同面积底商均价对比</td>
+              <td class="numeric">
+                <span class="weight-badge">3</span>
+              </td>
+              <td class="numeric">
+                <select class="score-select">
+                  <option value="">-</option>
+                  <option value="1">1 - ≥1.5 倍同类均价（明显过高）</option>
+                  <option value="2">2 - 1.2–1.49 倍（偏高）</option>
+                  <option value="3">3 - 0.9–1.19 倍（差不多）</option>
+                  <option value="4">4 - 0.7–0.89 倍（偏低）</option>
+                  <option value="5">5 - ＜0.7 倍（性价比极高）</option>
+                </select>
+              </td>
+              <td class="numeric row-score">-</td>
+            </tr>
+            <tr data-weight="3">
+              <td></td>
+              <td>合同条款友好度</td>
+              <td>年限、递增、免租期综合判断</td>
+              <td class="numeric">
+                <span class="weight-badge">3</span>
+              </td>
+              <td class="numeric">
+                <select class="score-select">
+                  <option value="">-</option>
+                  <option value="1">1 - 年限＜3 年，递增≥8%，无免租</option>
+                  <option value="2">2 - 年限 3–5 年，递增 5–8%，免租≤0.5 月</option>
+                  <option value="3">3 - 年限≈5 年，递增 3–5%，免租 0.5–1 月</option>
+                  <option value="4">4 - 年限 5–8 年，递增≤3%，免租 1–2 月</option>
+                  <option value="5">5 - 年限≥8 年，前 3 年不递增/极低递增，免租≥2 月</option>
+                </select>
+              </td>
+              <td class="numeric row-score">-</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="hint">
+        小建议：<br/>
+        · 一定要按表里的客观标准来选，不要自己发明“4.5 分”；<br/>
+        · 在全国推广时，可以把本页面导出成 PDF 或配一本《选址手册》，确保所有人同一套口径。
+      </div>
+    </div>
+
+    <!-- 投资测算 -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">三、投资与营收测算</div>
+        <div>
+          <button class="btn" id="recalcButton">重新计算</button>
+        </div>
+      </div>
+      <p class="section-desc">
+        成本拆分思路：<br />
+        · 固定成本 = 月租金 + 人员月固定成本；<br />
+        · 综合材料成本 = 营业额 × 综合材料成本占比（你根据经验预估这个比例）。
+      </p>
+      <div class="grid grid-3">
+        <div>
+          <label>人员月固定成本 <span class="unit">（元/月，含社保薪酬）</span></label>
+          <input
+            type="number"
+            id="staffCost"
+            class="invest-input"
+            min="0"
+            step="1000"
+            placeholder="例：60000"
+          />
+        </div>
+        <div>
+          <label>综合材料成本占比 <span class="unit">（% 占营业额）</span></label>
+          <input
+            type="number"
+            id="materialRate"
+            class="invest-input"
+            min="0"
+            max="100"
+            step="1"
+            placeholder="例：40（表示材料成本约占营业额 40%）"
+          />
+        </div>
+        <div>
+          <label>（可选）一次性装修+设备投入 <span class="unit">（元）</span></label>
+          <input
+            type="number"
+            id="oneTime"
+            min="0"
+            step="10000"
+            placeholder="例：800000（本工具暂只做月度测算）"
+          />
+        </div>
+      </div>
+      <div class="grid grid-3" style="margin-top: 10px;">
+        <div>
+          <label>平均客单价 <span class="unit">（元/病例）</span></label>
+          <input
+            type="number"
+            id="avgPrice"
+            class="invest-input"
+            min="0"
+            step="10"
+            placeholder="例：400"
+          />
+        </div>
+        <div>
+          <label>预计月就诊病例数 <span class="unit">（例/月）</span></label>
+          <input
+            type="number"
+            id="visits"
+            class="invest-input"
+            min="0"
+            step="10"
+            placeholder="例：600"
+          />
+        </div>
+        <div>
+          <label>（提示）当前月租金 <span class="unit">（来自上方基本信息）</span></label>
+          <input
+            type="number"
+            disabled
+            id="rentDisplay"
+            placeholder="会自动读取“月租金”"
+          />
+        </div>
+      </div>
+
+      <div class="summary-grid" style="margin-top: 14px;">
+        <div class="summary-item">
+          <div class="summary-label">月固定成本合计（元）</div>
+          <div class="summary-value" id="fixedCost">0</div>
+          <div class="summary-sub">= 月租金 + 人员固定成本</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-label">预计月营业额（元）</div>
+          <div class="summary-value" id="revenue">0</div>
+          <div class="summary-sub">= 客单价 × 就诊病例数</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-label">预计综合材料成本（元）</div>
+          <div class="summary-value" id="materialCost">0</div>
+          <div class="summary-sub">= 营业额 × 综合材料成本占比</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-label">预计月净利润（元）</div>
+          <div class="summary-value" id="netProfitDetail">0</div>
+          <div class="summary-sub">与上方“预计月净利润”保持同步</div>
+        </div>
+      </div>
+      <div class="hint">
+        简化逻辑：<br />
+        · 综合材料成本 = 营业额 × 综合材料成本占比；<br />
+        · 盈亏平衡病例数 = 月固定成本 ÷［客单价 × (1 − 综合材料成本占比)］。<br />
+        一般建议：如果当地情况看下来，很难跑到盈亏平衡点的 1.5 倍以上，就要非常谨慎。
+      </div>
+    </div>
+
+    <!-- 底部说明 -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">四、使用小贴士</div>
+      </div>
+      <div class="final-suggestion">
+        1）建议流程：<br />
+        · 第一步：城市/片区筛选（不在本工具中完成）<br />
+        · 第二步：每个候选门店填写本工具 → 自动生成 6P 分数 + 投入与营收测算<br />
+        · 第三步：总部/投资人只看这一页的结果 + 实地照片/视频，做签约决策。<br /><br />
+        2）分工建议：<br />
+        · 城市负责人：负责实地踩点、收集数据并打分；<br />
+        · 总部选址小组：审核打分合理性，复盘历史门店真实表现，持续优化打分标准。<br /><br />
+        3）后续可扩展：<br />
+        · 可以接入你们内部的历史门店数据，用真实经营结果来校准“多少分以上才值得开”；<br />
+        · 也可以在本页增加“照片上传链接/备注栏”，形成标准化选址报告。
+      </div>
+      <div class="footer-note">
+        * 本工具为简化版决策辅助工具，实际开店请结合当地法规、行业政策及更详细财务测算。
+      </div>
+    </div>
+
+    <!-- 历史记录卡片 -->
+    <div class="card" id="historyCard" style="display:none;">
+      <div class="card-header">
+        <div class="card-title">历史评估记录（保存在当前浏览器）</div>
+        <div>
+          <button class="btn secondary" id="hideHistoryBtn">收起</button>
+          <button class="btn secondary" id="clearHistoryBtn">清空记录</button>
+        </div>
+      </div>
+      <p class="section-desc">
+        说明：<br/>
+        · 这些数据只保存在当前设备/当前浏览器的 localStorage 中；<br/>
+        · 换电脑、换浏览器、清空浏览器缓存后，记录会消失；<br/>
+        · 如果要全国统一汇总，需要单独做后台 API 与数据库。
+      </p>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>保存时间</th>
+              <th>城市</th>
+              <th>商圈/片区</th>
+              <th>点位名称</th>
+              <th>6P 总分</th>
+              <th>月净利润</th>
+              <th>盈亏平衡病例数</th>
+              <th>备注</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody">
+          </tbody>
+        </table>
+      </div>
+      <div class="hint">
+        小提示：如果要发给总部汇总，可以选中上面的表格复制到 Excel，或者导出 localStorage 数据再处理。
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var STORAGE_KEY = "vet_site_records_v1";
+
+    // 工具函数：安全解析数字
+    function parseNumber(value) {
+      if (value === null || value === undefined) return 0;
+      var v = String(value).replace(/,/g, "").trim();
+      if (v === "") return 0;
+      var n = parseFloat(v);
+      return isNaN(n) ? 0 : n;
+    }
+
+    function recalc6P() {
+      var rows = document.querySelectorAll("tbody tr");
+      var total = 0;
+      var hasScore = false;
+
+      rows.forEach(function (row) {
+        var weightAttr = row.getAttribute("data-weight");
+        var weight = 0;
+        if (weightAttr) {
+          weight = parseFloat(weightAttr) || 0;
+        }
+
+        var select = row.querySelector(".score-select");
+        var rowScoreCell = row.querySelector(".row-score");
+        if (!select || !rowScoreCell) return;
+
+        var score = parseNumber(select.value);
+        if (score > 0) hasScore = true;
+
+        var rowScore = weight * score / 5;
+        if (score > 0) {
+          rowScoreCell.textContent = rowScore.toFixed(1);
+        } else {
+          rowScoreCell.textContent = "-";
+        }
+        total += rowScore;
+      });
+
+      var totalElem = document.getElementById("totalScore");
+      totalElem.textContent = total.toFixed(1);
+
+      var levelElem = document.getElementById("scoreLevel");
+      levelElem.className = "";
+
+      if (!hasScore) {
+        levelElem.textContent = "待打分";
+      } else {
+        if (total >= 80) {
+          levelElem.textContent = "A级：优先考虑";
+          levelElem.classList.add("level-a");
+        } else if (total >= 65) {
+          levelElem.textContent = "B级：可备选/需谈条件";
+          levelElem.classList.add("level-b");
+        } else {
+          levelElem.textContent = "C级：不建议";
+          levelElem.classList.add("level-c");
+        }
+      }
+
+      updateCombinedSuggestion();
+    }
+
+    function recalcInvestment() {
+      var rent = parseNumber(document.getElementById("rent").value);
+      var staff = parseNumber(document.getElementById("staffCost").value);
+      var materialRate = parseNumber(document.getElementById("materialRate").value);
+      var avgPrice = parseNumber(document.getElementById("avgPrice").value);
+      var visits = parseNumber(document.getElementById("visits").value);
+
+      // 同步显示租金
+      var rentDisplay = document.getElementById("rentDisplay");
+      if (rentDisplay) {
+        rentDisplay.value = rent ? rent.toFixed(0) : "";
+      }
+
+      // 固定成本：月租金 + 人员固定成本
+      var fixedCost = rent + staff;
+
+      // 营业额
+      var revenue = avgPrice * visits;
+
+      // 综合材料成本
+      var materialCost = revenue * (materialRate / 100);
+
+      // 毛利 = 营业额 - 综合材料成本
+      var grossProfit = revenue - materialCost;
+
+      // 净利润 = 毛利 - 固定成本
+      var netProfit = grossProfit - fixedCost;
+
+      // 盈亏平衡点：每病例毛利 = 客单价 × (1 - 材料占比)
+      var denominator = avgPrice * (1 - materialRate / 100);
+      var breakevenVisits = 0;
+      if (denominator > 0) {
+        breakevenVisits = fixedCost / denominator;
+      }
+
+      document.getElementById("fixedCost").textContent = fixedCost.toFixed(0);
+      document.getElementById("revenue").textContent = revenue.toFixed(0);
+      document.getElementById("materialCost").textContent = materialCost.toFixed(0);
+      document.getElementById("netProfit").textContent = netProfit.toFixed(0);
+      document.getElementById("netProfitDetail").textContent = netProfit.toFixed(0);
+
+      var breakevenElem = document.getElementById("breakevenVisits");
+      if (breakevenVisits > 0 && isFinite(breakevenVisits)) {
+        breakevenElem.textContent = breakevenVisits.toFixed(0);
+      } else {
+        breakevenElem.textContent = "-";
+      }
+
+      var pressureElem = document.getElementById("pressureLevel");
+      var pressureText = "";
+
+      if (!breakevenVisits || visits <= 0 || !isFinite(breakevenVisits)) {
+        pressureText = "请先完整填写客单价、材料占比、就诊量等关键数据。";
+      } else if (visits >= breakevenVisits * 1.5) {
+        pressureText = "安全区：预估客流 ≥ 盈亏平衡点的 1.5 倍。";
+      } else if (visits >= breakevenVisits) {
+        pressureText = "勉强可行：预估客流略高于盈亏平衡点，经营压力较大。";
+      } else {
+        pressureText =
+          "压力较大：预估客流低于盈亏平衡点，需考虑压缩租金/控制人员/提高客单等方式。";
+      }
+      pressureElem.textContent = pressureText;
+
+      updateCombinedSuggestion();
+    }
+
+    function updateCombinedSuggestion() {
+      var total = parseNumber(
+        document.getElementById("totalScore").textContent
+      );
+      var net = parseNumber(
+        document.getElementById("netProfit").textContent
+      );
+      var visits = parseNumber(
+        document.getElementById("visits").value
+      );
+      var breakevenVisits = parseNumber(
+        document.getElementById("breakevenVisits").textContent
+      );
+
+      var elem = document.getElementById("finalSuggestion");
+      var msg = "";
+
+      if (!total) {
+        msg = "请先完成 6P 打分。";
+      } else if (!breakevenVisits || !visits || !isFinite(breakevenVisits)) {
+        msg = "6P 评分已出，但还缺少完整的投入与营收测算数据，暂无法给出综合建议。";
+      } else {
+        if (total >= 80 && net > 0 && visits >= breakevenVisits) {
+          msg =
+            "综合建议：可以作为重点签约候选点，优先推进谈判。\n" +
+            "前提：租金递增条款、合同年限及物业政策不存在明显风险。";
+        } else if (total < 65 && net <= 0) {
+          msg =
+            "综合建议：6P 评分偏低且盈利预期不佳，建议放弃该点位，继续寻找更优位置。";
+        } else {
+          msg =
+            "综合建议：该点位存在一定潜力，但条件尚不完美。\n" +
+            "建议：通过谈判租金/增加免租期/优化人员配置等方式降低压力，再谨慎决策。";
+        }
+      }
+
+      elem.textContent = msg;
+    }
+
+    function resetScores() {
+      var selects = document.querySelectorAll(".score-select");
+      selects.forEach(function (s) {
+        s.value = "";
+      });
+      var rowScores = document.querySelectorAll(".row-score");
+      rowScores.forEach(function (cell) {
+        cell.textContent = "-";
+      });
+      document.getElementById("totalScore").textContent = "0.0";
+      var levelElem = document.getElementById("scoreLevel");
+      levelElem.textContent = "待打分";
+      levelElem.className = "";
+      updateCombinedSuggestion();
+    }
+
+    // 收集当前页面数据，生成一条记录
+    function collectCurrentData() {
+      // 确保是最新数据
+      recalc6P();
+      recalcInvestment();
+
+      // 基本信息
+      var city = document.getElementById("city").value.trim();
+      var area = document.getElementById("area").value.trim();
+      var locationName = document.getElementById("locationName").value.trim();
+      var areaSize = parseNumber(document.getElementById("areaSize").value);
+      var rent = parseNumber(document.getElementById("rent").value);
+      var remark = document.getElementById("remark").value.trim();
+
+      // 6P 总分
+      var totalScore = parseNumber(
+        document.getElementById("totalScore").textContent
+      );
+      var scoreLevelText = document.getElementById("scoreLevel").textContent;
+
+      // 每个细项分数
+      var scoreDetails = [];
+      var rows = document.querySelectorAll("tbody tr");
+      rows.forEach(function (row) {
+        var select = row.querySelector(".score-select");
+        if (!select) return;
+        var score = parseNumber(select.value);
+        var weight = parseNumber(row.getAttribute("data-weight"));
+        var tds = row.querySelectorAll("td");
+        var dimension = "";
+        if (tds.length > 0) {
+          dimension = tds[0].textContent.trim();
+        }
+        var indicator = tds.length > 1 ? tds[1].textContent.trim() : "";
+        if (dimension === "") {
+          // 如果本行维度为空，沿用上一行
+          if (scoreDetails.length > 0) {
+            dimension = scoreDetails[scoreDetails.length - 1].dimension;
+          }
+        }
+        scoreDetails.push({
+          dimension: dimension,
+          indicator: indicator,
+          weight: weight,
+          score: score
+        });
+      });
+
+      // 投资测算相关
+      var staffCost = parseNumber(
+        document.getElementById("staffCost").value
+      );
+      var materialRate = parseNumber(
+        document.getElementById("materialRate").value
+      );
+      var oneTime = parseNumber(
+        document.getElementById("oneTime").value
+      );
+      var avgPrice = parseNumber(
+        document.getElementById("avgPrice").value
+      );
+      var visits = parseNumber(
+        document.getElementById("visits").value
+      );
+      var fixedCost = parseNumber(
+        document.getElementById("fixedCost").textContent
+      );
+      var revenue = parseNumber(
+        document.getElementById("revenue").textContent
+      );
+      var materialCost = parseNumber(
+        document.getElementById("materialCost").textContent
+      );
+      var netProfit = parseNumber(
+        document.getElementById("netProfit").textContent
+      );
+      var breakevenVisits = parseNumber(
+        document.getElementById("breakevenVisits").textContent
+      );
+
+      var finalSuggestion = document.getElementById("finalSuggestion").textContent;
+
+      var now = new Date();
+      var timeLabel =
+        now.getFullYear() +
+        "-" +
+        String(now.getMonth() + 1).padStart(2, "0") +
+        "-" +
+        String(now.getDate()).padStart(2, "0") +
+        " " +
+        String(now.getHours()).padStart(2, "0") +
+        ":" +
+        String(now.getMinutes()).padStart(2, "0");
+
+      var record = {
+        id: Date.now(),
+        savedAt: timeLabel,
+        basic: {
+          city: city,
+          area: area,
+          locationName: locationName,
+          areaSize: areaSize,
+          rent: rent,
+          remark: remark
+        },
+        scores: {
+          totalScore: totalScore,
+          levelText: scoreLevelText,
+          details: scoreDetails
+        },
+        investment: {
+          staffCost: staffCost,
+          materialRate: materialRate,
+          oneTime: oneTime,
+          avgPrice: avgPrice,
+          visits: visits,
+          fixedCost: fixedCost,
+          revenue: revenue,
+          materialCost: materialCost,
+          netProfit: netProfit,
+          breakevenVisits: breakevenVisits
+        },
+        suggestion: finalSuggestion
+      };
+
+      return record;
+    }
+
+    // 保存当前记录到 localStorage
+    function saveCurrentRecord() {
+      var record = collectCurrentData();
+
+      if (!record.basic.city && !record.basic.locationName) {
+        alert("请至少填写城市和点位名称后再保存。");
+        return;
+      }
+
+      var listRaw = localStorage.getItem(STORAGE_KEY) || "[]";
+      var list;
+      try {
+        list = JSON.parse(listRaw);
+        if (!Array.isArray(list)) list = [];
+      } catch (e) {
+        list = [];
+      }
+
+      list.push(record);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+
+      alert("已保存到当前浏览器，本机共 " + list.length + " 条记录。");
+    }
+
+    // 渲染历史记录表格
+    function renderHistory() {
+      var card = document.getElementById("historyCard");
+      if (!card) return;
+
+      var tbody = document.getElementById("historyTableBody");
+      if (!tbody) return;
+
+      var listRaw = localStorage.getItem(STORAGE_KEY) || "[]";
+      var list;
+      try {
+        list = JSON.parse(listRaw);
+        if (!Array.isArray(list)) list = [];
+      } catch (e) {
+        list = [];
+      }
+
+      tbody.innerHTML = "";
+
+      if (list.length === 0) {
+        var tr = document.createElement("tr");
+        var td = document.createElement("td");
+        td.colSpan = 9;
+        td.textContent = "暂无记录。点击上方“保存本次评估”后，这里会显示历史记录。";
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+      } else {
+        list.forEach(function (rec, index) {
+          var tr = document.createElement("tr");
+
+          function addCell(text) {
+            var td = document.createElement("td");
+            td.textContent = text;
+            tr.appendChild(td);
+          }
+
+          addCell(String(index + 1));
+          addCell(rec.savedAt || "");
+          addCell((rec.basic && rec.basic.city) || "");
+          addCell((rec.basic && rec.basic.area) || "");
+          addCell((rec.basic && rec.basic.locationName) || "");
+          addCell(
+            rec.scores && typeof rec.scores.totalScore === "number"
+              ? rec.scores.totalScore.toFixed(1)
+              : ""
+          );
+          addCell(
+            rec.investment && typeof rec.investment.netProfit === "number"
+              ? rec.investment.netProfit.toFixed(0)
+              : ""
+          );
+          addCell(
+            rec.investment && typeof rec.investment.breakevenVisits === "number"
+              ? rec.investment.breakevenVisits.toFixed(0)
+              : ""
+          );
+          addCell((rec.basic && rec.basic.remark) || "");
+
+          tbody.appendChild(tr);
+        });
+      }
+
+      card.style.display = "true" ? "block" : "none";
+      card.style.display = "block";
+    }
+
+    function clearHistory() {
+      if (!confirm("确定要清空本机所有历史记录吗？此操作不可恢复。")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      renderHistory();
+    }
+
+    function hideHistory() {
+      var card = document.getElementById("historyCard");
+      if (card) {
+        card.style.display = "none";
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+      // 初始化移动端6P打分交互
+      initMobile6PScore();
+      
+      // 6P 评分
+      var selects = document.querySelectorAll(".score-select");
+      selects.forEach(function (s) {
+        s.addEventListener("change", recalc6P);
+      });
+
+      // 投资测算输入
+      var investInputs = document.querySelectorAll(".invest-input");
+      investInputs.forEach(function (input) {
+        input.addEventListener("input", recalcInvestment);
+      });
+
+      // 租金变化同步到测算区
+      var rentInput = document.getElementById("rent");
+      if (rentInput) {
+        rentInput.addEventListener("input", recalcInvestment);
+      }
+
+      // 重算按钮
+      var btn = document.getElementById("recalcButton");
+      if (btn) {
+        btn.addEventListener("click", function () {
+          recalcInvestment();
+          recalc6P();
+        });
+      }
+
+      // 重置 6P
+      var resetBtn = document.getElementById("resetScores");
+      if (resetBtn) {
+        resetBtn.addEventListener("click", resetScores);
+      }
+
+      // 保存本次评估
+      var saveBtn = document.getElementById("saveRecordBtn");
+      if (saveBtn) {
+        saveBtn.addEventListener("click", saveCurrentRecord);
+      }
+
+      // 查看历史记录
+      var viewBtn = document.getElementById("viewHistoryBtn");
+      if (viewBtn) {
+        viewBtn.addEventListener("click", renderHistory);
+      }
+
+      // 清空历史
+      var clearBtn = document.getElementById("clearHistoryBtn");
+      if (clearBtn) {
+        clearBtn.addEventListener("click", clearHistory);
+      }
+
+      // 收起历史
+    var hideBtn = document.getElementById("hideHistoryBtn");
+    if (hideBtn) {
+      hideBtn.addEventListener("click", hideHistory);
+    }
+
+    // 保存到飞书文档
+    var saveToFeishuBtn = document.getElementById("saveToFeishuBtn");
+    if (saveToFeishuBtn) {
+      saveToFeishuBtn.addEventListener("click", saveToFeishu);
+    }
+
+    // 初始计算
+    recalc6P();
+    recalcInvestment();
+  });
+
+  // 移动端6P打分交互逻辑
+  function initMobile6PScore() {
+    var pDimensionItems = document.querySelectorAll('.p-dimension-item');
+    var pIndicatorsContainers = document.querySelectorAll('.p-indicators-container');
+    
+    // 为每个P维度项添加点击事件
+    pDimensionItems.forEach(function(item) {
+      item.addEventListener('click', function() {
+        var pValue = this.getAttribute('data-p');
+        
+        // 移除所有激活状态
+        pDimensionItems.forEach(function(i) {
+          i.classList.remove('active');
+        });
+        pIndicatorsContainers.forEach(function(c) {
+          c.classList.remove('active');
+        });
+        
+        // 添加当前激活状态
+        this.classList.add('active');
+        var targetContainer = document.querySelector('.p-indicators-container[data-p="' + pValue + '"]');
+        if (targetContainer) {
+          targetContainer.classList.add('active');
+        }
+      });
+    });
+    
+    // 为移动端评分选择框添加事件监听
+    var mobileScoreSelects = document.querySelectorAll('.score-table-mobile .score-select');
+    mobileScoreSelects.forEach(function(select) {
+      select.addEventListener('change', function() {
+        updateMobileIndicatorResult(this);
+      });
+    });
+  }
+
+  // 更新移动端指标结果显示
+  function updateMobileIndicatorResult(select) {
+    var resultDiv = select.nextElementSibling;
+    var weight = parseFloat(select.getAttribute('data-weight'));
+    var score = parseFloat(select.value);
+    
+    if (score && weight) {
+      var weightedScore = (score * weight).toFixed(1);
+      resultDiv.textContent = weightedScore + '分';
+      resultDiv.style.color = '#1890ff';
+    } else {
+      resultDiv.textContent = '-';
+      resultDiv.style.color = '#999';
+    }
+  }
+
+  // ===== 飞书文档集成 =====
+  
+  // 飞书配置说明：
+  // 1. 登录飞书开放平台：https://open.feishu.cn/
+  // 2. 创建企业自建应用，获取 App ID 和 App Secret
+  // 3. 为应用添加权限：docx:document:create, docx:document:write
+  // 4. 将配置信息填入下面的 FEISHU_CONFIG
+  // 5. 可选：指定文档保存的文件夹 token
+  
+  const FEISHU_CONFIG = {
+    appId: 'cli_a9b943d7eb789bde', // 飞书应用ID
+    appSecret: 'mFud6osATbwX2PO7rPElsdtIU1uPivAi', // 飞书应用密钥
+    documentFolder: 'FPUvfsZtvlaNM3d9GnTcEconnb8', // 文档保存的文件夹Token
+    apiBase: 'https://open.feishu.cn/open-apis'
+  };
+
+  // 检查网络连接
+  async function checkNetworkConnection() {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => resolve(true);
+      img.onerror = () => resolve(false);
+      img.src = 'https://open.feishu.cn/favicon.ico?t=' + Date.now();
+    });
+  }
+
+  // 获取飞书访问令牌
+  async function getFeishuAccessToken() {
+    try {
+      // 检查网络连接
+      const isConnected = await checkNetworkConnection();
+      if (!isConnected) {
+        throw new Error('网络连接异常，请检查网络连接后重试');
+      }
+
+      const response = await fetch(`${FEISHU_CONFIG.apiBase}/auth/v3/tenant_access_token/internal/`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          app_id: FEISHU_CONFIG.appId,
+          app_secret: FEISHU_CONFIG.appSecret
+        }),
+        timeout: 10000 // 10秒超时
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP错误: ${response.status} ${response.statusText}`);
+      }
+
+      const data = await response.json();
+      if (data.code === 0) {
+        return data.tenant_access_token;
+      } else {
+        throw new Error('获取飞书访问令牌失败: ' + data.msg + ' (错误码: ' + data.code + ')');
+      }
+    } catch (error) {
+      console.error('获取飞书访问令牌错误:', error);
+      
+      // 根据错误类型提供更具体的提示
+      if (error.name === 'TypeError' && error.message.includes('fetch')) {
+        throw new Error('网络请求失败，请检查：\n1. 网络连接是否正常\n2. 是否被防火墙或安全软件阻止\n3. 飞书API域名是否可访问');
+      } else if (error.message.includes('timeout')) {
+        throw new Error('请求超时，请检查网络连接或稍后重试');
+      }
+      
+      throw error;
+    }
+  }
+
+  // 创建飞书文档
+  async function createFeishuDocument(title, content) {
+    try {
+      const token = await getFeishuAccessToken();
+      
+      const response = await fetch(`${FEISHU_CONFIG.apiBase}/docx/v1/documents`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          title: title,
+          content: content,
+          folder_token: FEISHU_CONFIG.documentFolder || undefined
+        }),
+        timeout: 15000 // 15秒超时
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP错误: ${response.status} ${response.statusText}`);
+      }
+
+      const data = await response.json();
+      if (data.code === 0) {
+        return {
+          documentId: data.data.document_id,
+          documentUrl: data.data.url
+        };
+      } else {
+        // 根据错误码提供具体的权限提示
+        let errorMessage = '创建飞书文档失败: ' + data.msg + ' (错误码: ' + data.code + ')';
+        
+        if (data.code === 99991400 || data.code === 99991401) {
+          errorMessage += '\n\n权限配置问题：\n';
+          errorMessage += '1. 请检查飞书应用是否已添加以下权限：\n';
+          errorMessage += '   • docx:document:create (创建文档权限)\n';
+          errorMessage += '   • docx:document:write (编辑文档权限)\n';
+          errorMessage += '2. 请确保应用已发布或已获得企业管理员授权\n';
+          errorMessage += '3. 检查文件夹Token是否正确，或尝试使用默认文件夹';
+        } else if (data.code === 99991402) {
+          errorMessage += '\n\n文件夹权限问题：\n';
+          errorMessage += '1. 请检查文件夹Token是否正确\n';
+          errorMessage += '2. 确认应用是否有该文件夹的访问权限\n';
+          errorMessage += '3. 尝试使用默认文件夹（不指定folder_token）';
+        }
+        
+        throw new Error(errorMessage);
+      }
+    } catch (error) {
+      console.error('创建飞书文档错误:', error);
+      
+      // 根据错误类型提供更具体的提示
+      if (error.name === 'TypeError' && error.message.includes('fetch')) {
+        throw new Error('网络请求失败，请检查：\n1. 网络连接是否正常\n2. 是否被防火墙或安全软件阻止\n3. 飞书API域名是否可访问');
+      } else if (error.message.includes('timeout')) {
+        throw new Error('请求超时，请检查网络连接或稍后重试');
+      }
+      
+      throw error;
+    }
+  }
+
+  // 将评估数据格式化为飞书文档内容
+  function formatDataForFeishu(record) {
+    const basic = record.basic || {};
+    const scores = record.scores || {};
+    const investment = record.investment || {};
+    const scoreDetails = scores.details || {};
+
+    const content = {
+      blocks: [
+        {
+          type: 'text',
+          text: {
+            elements: [
+              {
+                type: 'textRun',
+                textRun: {
+                  content: `宠物医院选址评估报告 - ${basic.locationName || '未命名点位'}`,
+                  style: {
+                    fontSize: 18,
+                    bold: true,
+                    textColor: '#2563eb'
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          type: 'text',
+          text: {
+            elements: [
+              {
+                type: 'textRun',
+                textRun: {
+                  content: `评估时间：${record.savedAt || new Date().toLocaleString()}`,
+                  style: {
+                    fontSize: 12,
+                    textColor: '#6b7280'
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          type: 'text',
+          text: {
+            elements: [
+              {
+                type: 'textRun',
+                textRun: {
+                  content: '\n一、基本信息',
+                  style: {
+                    fontSize: 14,
+                    bold: true
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          type: 'table',
+          table: {
+            tableProperties: {
+              columnWidths: [200, 300]
+            },
+            tableRows: [
+              {
+                tableCells: [
+                  {
+                    blocks: [{
+                      type: 'text',
+                      text: {
+                        elements: [{
+                          type: 'textRun',
+                          textRun: {
+                            content: '城市',
+                            style: { bold: true }
+                          }
+                        }]
+                      }
+                    }]
+                  },
+                  {
+                    blocks: [{
+                      type: 'text',
+                      text: {
+                        elements: [{
+                          type: 'textRun',
+                          textRun: { content: basic.city || '' }
+                        }]
+                      }
+                    }]
+                  }
+                ]
+              },
+              {
+                tableCells: [
+                  {
+                    blocks: [{
+                      type: 'text',
+                      text: {
+                        elements: [{
+                          type: 'textRun',
+                          textRun: {
+                            content: '商圈/片区',
+                            style: { bold: true }
+                          }
+                        }]
+                      }
+                    }]
+                  },
+                  {
+                    blocks: [{
+                      type: 'text',
+                      text: {
+                        elements: [{
+                          type: 'textRun',
+                          textRun: { content: basic.area || '' }
+                        }]
+                      }
+                    }]
+                  }
+                ]
+              },
+              {
+                tableCells: [
+                  {
+                    blocks: [{
+                      type: 'text',
+                      text: {
+                        elements: [{
+                          type: 'textRun',
+                          textRun: {
+                            content: '点位名称',
+                            style: { bold: true }
+                          }
+                        }]
+                      }
+                    }]
+                  },
+                  {
+                    blocks: [{
+                      type: 'text',
+                      text: {
+                        elements: [{
+                          type: 'textRun',
+                          textRun: { content: basic.locationName || '' }
+                        }]
+                      }
+                    }]
+                  }
+                ]
+              },
+              {
+                tableCells: [
+                  {
+                    blocks: [{
+                      type: 'text',
+                      text: {
+                        elements: [{
+                          type: 'textRun',
+                          textRun: {
+                            content: '面积',
+                            style: { bold: true }
+                          }
+                        }]
+                      }
+                    }]
+                  },
+                  {
+                    blocks: [{
+                      type: 'text',
+                      text: {
+                        elements: [{
+                          type: 'textRun',
+                          textRun: { content: (basic.areaSize || '') + ' ㎡' }
+                        }]
+                      }
+                    }]
+                  }
+                ]
+              },
+              {
+                tableCells: [
+                  {
+                    blocks: [{
+                      type: 'text',
+                      text: {
+                        elements: [{
+                          type: 'textRun',
+                          textRun: {
+                            content: '月租金',
+                            style: { bold: true }
+                          }
+                        }]
+                      }
+                    }]
+                  },
+                  {
+                    blocks: [{
+                      type: 'text',
+                      text: {
+                        elements: [{
+                          type: 'textRun',
+                          textRun: { content: '¥' + (basic.rent || '0') + '/月' }
+                        }]
+                      }
+                    }]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          type: 'text',
+          text: {
+            elements: [
+              {
+                type: 'textRun',
+                textRun: {
+                  content: '\n二、6P 综合评分',
+                  style: {
+                    fontSize: 14,
+                    bold: true
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          type: 'text',
+          text: {
+            elements: [
+              {
+                type: 'textRun',
+                textRun: {
+                  content: `综合评分：${(scores.totalScore || 0).toFixed(1)} 分（${scores.levelText || '未评级'}）`,
+                  style: {
+                    fontSize: 12,
+                    bold: true,
+                    textColor: '#2563eb'
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    };
+
+    // 添加详细评分
+    if (scoreDetails) {
+      const dimensions = [
+        { key: 'people', name: '人群密度' },
+        { key: 'pet', name: '宠物密度' },
+        { key: 'competitor', name: '竞争强度' },
+        { key: 'propagation', name: '传播场景' },
+        { key: 'price', name: '价格承受力' },
+        { key: 'policy', name: '政策风险' }
+      ];
+
+      dimensions.forEach(dim => {
+        if (scoreDetails[dim.key]) {
+          content.blocks.push({
+            type: 'text',
+            text: {
+              elements: [
+                {
+                  type: 'textRun',
+                  textRun: {
+                    content: `${dim.name}：${scoreDetails[dim.key].score} 分`,
+                    style: { fontSize: 11 }
+                  }
+                }
+              ]
+            }
+          });
+        }
+      });
+    }
+
+    // 添加投资测算
+    content.blocks.push({
+      type: 'text',
+      text: {
+        elements: [
+          {
+            type: 'textRun',
+            textRun: {
+              content: '\n三、投资测算',
+              style: {
+                fontSize: 14,
+                bold: true
+              }
+            }
+          }
+        ]
+      }
+    });
+
+    const investmentData = [
+      { label: '预计月营业额', value: '¥' + (investment.revenue || 0).toFixed(0) },
+      { label: '月固定成本', value: '¥' + (investment.fixedCost || 0).toFixed(0) },
+      { label: '月净利润', value: '¥' + (investment.netProfit || 0).toFixed(0) },
+      { label: '盈亏平衡病例数', value: (investment.breakevenVisits || 0).toFixed(0) + ' 例/月' }
+    ];
+
+    investmentData.forEach(item => {
+      content.blocks.push({
+        type: 'text',
+        text: {
+          elements: [
+            {
+              type: 'textRun',
+              textRun: {
+                content: `${item.label}：${item.value}`,
+                style: { fontSize: 11 }
+              }
+            }
+          ]
+        }
+      });
+    });
+
+    // 添加建议
+    if (record.suggestion) {
+      content.blocks.push({
+        type: 'text',
+        text: {
+          elements: [
+            {
+              type: 'textRun',
+              textRun: {
+                content: '\n四、综合决策建议',
+                style: {
+                  fontSize: 14,
+                  bold: true
+                }
+              }
+            }
+          ]
+        }
+      });
+
+      content.blocks.push({
+        type: 'text',
+        text: {
+          elements: [
+            {
+              type: 'textRun',
+              textRun: {
+                content: record.suggestion,
+                style: { fontSize: 11 }
+              }
+            }
+          ]
+        }
+      });
+    }
+
+    // 添加备注
+    if (basic.remark) {
+      content.blocks.push({
+        type: 'text',
+        text: {
+          elements: [
+            {
+              type: 'textRun',
+              textRun: {
+                content: '\n五、备注',
+                style: {
+                  fontSize: 14,
+                  bold: true
+                }
+              }
+            }
+          ]
+        }
+      });
+
+      content.blocks.push({
+        type: 'text',
+        text: {
+          elements: [
+            {
+              type: 'textRun',
+              textRun: {
+                content: basic.remark,
+                style: { fontSize: 11 }
+              }
+            }
+          ]
+        }
+      });
+    }
+
+    return content;
+  }
+
+  // 保存到飞书文档 - 直接使用预设配置
+  function saveToFeishu() {
+    // 收集当前数据
+    const record = collectCurrentData();
+    
+    if (!record.basic.city && !record.basic.locationName) {
+      alert('请至少填写城市和点位名称后再保存到飞书。');
+      return;
+    }
+
+    // 直接执行保存操作，使用预设配置
+    performFeishuSave();
+  }
+
+
+
+  // 执行实际的飞书保存操作
+  async function performFeishuSave() {
+    const saveBtn = document.getElementById('saveToFeishuBtn');
+    const originalText = saveBtn.innerHTML;
+    
+    try {
+      saveBtn.innerHTML = '正在保存到飞书...';
+      saveBtn.disabled = true;
+
+      // 收集当前数据
+      const record = collectCurrentData();
+      
+      // 格式化数据
+      const documentTitle = `宠物医院选址评估 - ${record.basic.locationName || '未命名点位'} - ${record.savedAt}`;
+      const documentContent = formatDataForFeishu(record);
+
+      // 创建飞书文档
+      const result = await createFeishuDocument(documentTitle, documentContent);
+
+      // 显示成功消息
+      if (confirm(`文档已创建成功！\n\n文档ID: ${result.documentId}\n\n是否打开文档查看？`)) {
+        window.open(result.documentUrl, '_blank');
+      }
+
+    } catch (error) {
+      console.error('保存到飞书失败:', error);
+      alert('保存到飞书失败：' + error.message + '\n\n请检查：\n1. 飞书应用配置是否正确\n2. 网络连接是否正常\n3. 是否有创建文档的权限');
+    } finally {
+      saveBtn.innerHTML = originalText;
+      saveBtn.disabled = false;
+    }
+  }
+  </script>
+
+
+</body>
+</html>
